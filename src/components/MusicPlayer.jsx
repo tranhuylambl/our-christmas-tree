@@ -1,83 +1,89 @@
 import { useEffect, useRef, useState } from 'react';
 import { Music2, VolumeX } from 'lucide-react';
 
-const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 783.99, 698.46];
+const musicFile = "Dangrangto - 'để dành cho em' (Visualizer).mp3";
+const musicSource = `${import.meta.env.BASE_URL}music/${encodeURIComponent(musicFile)}`;
 
 export default function MusicPlayer() {
   const [playing, setPlaying] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const audioRef = useRef(null);
-  const timerRef = useRef(null);
-  const noteRef = useRef(0);
 
-  function playNote() {
+  useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || audio.state !== 'running') return;
+    if (!audio) return undefined;
 
-    const oscillator = audio.createOscillator();
-    const envelope = audio.createGain();
-    const now = audio.currentTime;
-    oscillator.type = 'sine';
-    oscillator.frequency.value = melody[noteRef.current % melody.length];
-    envelope.gain.setValueAtTime(0.0001, now);
-    envelope.gain.exponentialRampToValueAtTime(0.035, now + 0.035);
-    envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
-    oscillator.connect(envelope);
-    envelope.connect(audio.destination);
-    oscillator.start(now);
-    oscillator.stop(now + 0.78);
-    noteRef.current += 1;
-  }
+    audio.volume = 0.35;
+
+    function handleError() {
+      setPlaying(false);
+      setUnavailable(true);
+    }
+
+    audio.addEventListener('error', handleError);
+    audio.play()
+      .then(() => {
+        setPlaying(true);
+        setAutoplayBlocked(false);
+      })
+      .catch((error) => {
+        if (error.name === 'NotAllowedError') {
+          setAutoplayBlocked(true);
+          return;
+        }
+
+        console.error('Unable to play the Christmas song:', error);
+        setUnavailable(true);
+      });
+
+    return () => audio.removeEventListener('error', handleError);
+  }, []);
 
   async function toggleMusic() {
-    if (playing) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-      await audioRef.current?.suspend();
+    const audio = audioRef.current;
+    if (!audio || unavailable) return;
+
+    if (!audio.paused) {
+      audio.pause();
       setPlaying(false);
       return;
     }
 
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) {
-      setUnavailable(true);
-      return;
-    }
-
     try {
-      if (!audioRef.current) audioRef.current = new AudioContextClass();
-      await audioRef.current.resume();
-      playNote();
-      timerRef.current = window.setInterval(playNote, 850);
+      await audio.play();
       setPlaying(true);
-      setUnavailable(false);
+      setAutoplayBlocked(false);
     } catch (error) {
-      console.error('Unable to start the Christmas chimes:', error);
+      if (error.name === 'NotAllowedError') {
+        setAutoplayBlocked(true);
+        return;
+      }
+
+      console.error('Unable to play the Christmas song:', error);
       setUnavailable(true);
     }
   }
 
-  useEffect(
-    () => () => {
-      window.clearInterval(timerRef.current);
-      audioRef.current?.close();
-    },
-    [],
-  );
-
   return (
     <div className="music-control">
+      <audio ref={audioRef} src={musicSource} loop preload="auto" hidden />
       <button
         className={`utility-button music-button${playing ? ' is-playing' : ''}`}
         type="button"
         onClick={toggleMusic}
         aria-pressed={playing}
-        aria-label={playing ? 'Turn off Christmas chimes' : 'Play Christmas chimes'}
+        aria-label={playing ? 'Pause the music' : 'Play the music'}
+        disabled={unavailable}
       >
         {playing ? <Music2 size={16} /> : <VolumeX size={16} />}
-        <span>{playing ? 'Chimes on' : 'Play the music'}</span>
+        <span>
+          {playing ? 'Music on' : autoplayBlocked ? 'Tap to play' : 'Play music'}
+        </span>
       </button>
-      {unavailable && <span className="control-hint">Audio is unavailable in this browser.</span>}
+      {unavailable && (
+        <span className="control-hint">Could not load the music file.</span>
+      )}
     </div>
   );
 }
