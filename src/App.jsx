@@ -317,6 +317,7 @@ export default function App() {
         <span>MADE FOR YOU, WITH LOVE</span>
         <span className="footer-heart"><Heart size={12} fill="currentColor" /></span>
         <span>DECEMBER 2026</span>
+        <span className="footer-signature">Made by {siteConfig.creator}</span>
       </footer>
 
       <PhotoModal

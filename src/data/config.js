@@ -2,14 +2,16 @@ export const siteConfig = {
   title: 'Merry Christmas',
   subtitle: 'To My Favorite Person',
   signature: 'A little magic, made just for you',
+  creator: 'Lâm Húi',
   letterTitle: 'A little note for you',
-  letter: `Merry Christmas, my love!
+  letter: `Hé lu bé húi,
 
-Cảm ơn em vì đã xuất hiện trong cuộc sống của anh. Anh không biết phải chuẩn bị món quà gì thật đặc biệt, nên anh đã tạo ra một thế giới Giáng sinh nhỏ dành riêng cho em.
+Anh làm món quà nhỏ này để dành tặng húi ó. Mấy tấm hình ở đây là những khoảnh khắc của tụi mình mà anh muốn giữ lại. Hy vọng húi thích.
 
-Mong rằng mùa Giáng sinh này và những mùa Giáng sinh sau nữa, anh vẫn sẽ được ở bên cạnh em.
+Cảm ơn em vì đã ở cạnh anh. Anh không biết nói mấy câu sến súa, nhưng anh thương em nhiều lắm.
 
-Chúc cô gái của anh luôn vui vẻ, bình an và hạnh phúc.
+Noel này mình vui vẻ bên nhau nha. Anh chỉ mong năm nào cũng được đón Giáng sinh cùng em.
 
-I love you!`,
+Yêu em,
+Lâm Húi`,
 };

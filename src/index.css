@@ -345,6 +345,7 @@ a:focus-visible {
 
 .page-footer {
   display: flex;
+  flex-wrap: wrap;
   flex: 0 0 auto;
   min-height: 68px;
   align-items: center;
@@ -353,6 +354,15 @@ a:focus-visible {
   color: #7f8790;
   font-size: 8px;
   letter-spacing: 0.17em;
+}
+
+.footer-signature {
+  color: #c5b697;
+  font-family: var(--serif);
+  font-size: 11px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
 .footer-heart {
@@ -881,7 +891,13 @@ a:focus-visible {
 
   .page-footer {
     min-height: 58px;
+    gap: 8px 10px;
+    padding: 6px 16px;
     font-size: 7px;
+  }
+
+  .footer-signature {
+    font-size: 10px;
   }
 }
 
