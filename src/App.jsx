@@ -1,5 +1,7 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
+  ChevronLeft,
+  ChevronRight,
   Heart,
   LoaderCircle,
   Maximize,
@@ -55,8 +57,45 @@ function SceneLoader() {
   );
 }
 
-function PhotoModal({ memory, onClose }) {
+function PhotoModal({ memory, memories, onClose, onStep }) {
+  const dialogRef = useRef(null);
+  const pointerStartRef = useRef(null);
+
+  useEffect(() => {
+    if (memory) dialogRef.current?.focus();
+  }, [memory?.id]);
+
   if (!memory) return null;
+
+  const currentIndex = memories.findIndex(({ id }) => id === memory.id);
+  const previousMemory =
+    memories[(currentIndex - 1 + memories.length) % memories.length];
+  const nextMemory = memories[(currentIndex + 1) % memories.length];
+
+  function handleKeyDown(event) {
+    if (event.key === 'Escape') {
+      onClose();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      onStep(-1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      onStep(1);
+    }
+  }
+
+  function handlePointerDown(event) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    pointerStartRef.current = event.clientX;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handlePointerUp(event) {
+    if (pointerStartRef.current === null) return;
+    const distance = event.clientX - pointerStartRef.current;
+    pointerStartRef.current = null;
+    if (Math.abs(distance) > 45) onStep(distance < 0 ? 1 : -1);
+  }
 
   return (
     <div
@@ -70,7 +109,10 @@ function PhotoModal({ memory, onClose }) {
         className="memory-card"
         role="dialog"
         aria-modal="true"
-        aria-label="A favorite memory"
+        aria-label={`Photo ${currentIndex + 1} of ${memories.length}`}
+        tabIndex={-1}
+        ref={dialogRef}
+        onKeyDown={handleKeyDown}
       >
         <button
           className="icon-button modal-close"
@@ -80,13 +122,67 @@ function PhotoModal({ memory, onClose }) {
         >
           <X size={18} />
         </button>
-        <img src={memory.src} alt={memory.title || 'A favorite memory together'} />
-        <div className="memory-caption">
-          <Heart size={15} fill="currentColor" />
-          <div>
-            <h2>{memory.title || 'One of my favorite moments'}</h2>
-            <p>{memory.message || 'A little moment I want to keep forever.'}</p>
-          </div>
+        <div
+          className="memory-stage"
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            pointerStartRef.current = null;
+          }}
+        >
+          {memories.length > 1 && (
+            <>
+              <button
+                className="memory-neighbor memory-neighbor-previous"
+                type="button"
+                aria-label="View previous photo"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => onStep(-1)}
+              >
+                <img src={previousMemory.src} alt="" draggable="false" />
+              </button>
+              <button
+                className="memory-neighbor memory-neighbor-next"
+                type="button"
+                aria-label="View next photo"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => onStep(1)}
+              >
+                <img src={nextMemory.src} alt="" draggable="false" />
+              </button>
+            </>
+          )}
+          <img
+            className="memory-current-photo"
+            src={memory.src}
+            alt="A favorite memory together"
+            draggable="false"
+          />
+          {memories.length > 1 && (
+            <>
+              <button
+                className="photo-nav photo-nav-previous"
+                type="button"
+                aria-label="Previous photo"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => onStep(-1)}
+              >
+                <ChevronLeft size={25} />
+              </button>
+              <button
+                className="photo-nav photo-nav-next"
+                type="button"
+                aria-label="Next photo"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={() => onStep(1)}
+              >
+                <ChevronRight size={25} />
+              </button>
+              <span className="photo-counter" aria-live="polite">
+                {currentIndex + 1} / {memories.length}
+              </span>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -119,6 +215,18 @@ export default function App() {
     const timer = window.setTimeout(() => setLoading(false), 850);
     return () => window.clearTimeout(timer);
   }, []);
+
+  function stepPhoto(direction) {
+    setSelectedMemory((current) => {
+      if (!current || !initialMemories.length) return current;
+      const currentIndex = initialMemories.findIndex(({ id }) => id === current.id);
+      if (currentIndex < 0) return current;
+      const nextIndex =
+        (currentIndex + direction + initialMemories.length) %
+        initialMemories.length;
+      return initialMemories[nextIndex];
+    });
+  }
 
   async function toggleFullscreen() {
     try {
@@ -213,7 +321,9 @@ export default function App() {
 
       <PhotoModal
         memory={selectedMemory}
+        memories={initialMemories}
         onClose={() => setSelectedMemory(null)}
+        onStep={stepPhoto}
       />
       <LoveLetter
         open={letterOpen}
