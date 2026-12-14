@@ -210,7 +210,7 @@ a:focus-visible {
   z-index: 2;
   text-align: center;
   animation: rise-in 850ms 100ms both;
-  background: transparent;
+  background: #fff;
 }
 
 .eyebrow {
