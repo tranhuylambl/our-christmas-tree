@@ -257,6 +257,7 @@ export default function ChristmasTree({
   onPhotoSelect,
   onGiftOpen,
   isInteracting,
+  reducedMotion = false,
 }) {
   const treeRef = useRef();
   const canopyGeometry = useMemo(createCanopyGeometry, []);
@@ -276,7 +277,7 @@ export default function ChristmasTree({
 
   useFrame((_, delta) => {
     if (!treeRef.current) return;
-    if (!isInteracting) treeRef.current.rotation.y += delta * 0.12;
+    if (!isInteracting && !reducedMotion) treeRef.current.rotation.y += delta * 0.12;
   });
 
   return (
@@ -306,11 +307,11 @@ export default function ChristmasTree({
           receiveShadow
         />
         <Foliage />
-        <ChristmasLights />
+        <ChristmasLights reducedMotion={reducedMotion} />
         <TreeBaubles />
         <PhotoOrnaments memories={memories} onSelect={onPhotoSelect} />
       </group>
-      <StarTopper />
+      <StarTopper reducedMotion={reducedMotion} />
       <GiftBox onOpen={onGiftOpen} />
     </>
   );

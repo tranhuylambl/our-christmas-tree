@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 
-function Reindeer() {
+function Reindeer({ reducedMotion }) {
   const bodyRef = useRef();
   const headRef = useRef();
   const frontLeftLegRef = useRef();
@@ -10,6 +10,7 @@ function Reindeer() {
   const backRightLegRef = useRef();
 
   useFrame(({ clock }) => {
+    if (reducedMotion) return;
     const time = clock.elapsedTime;
     if (bodyRef.current) {
       bodyRef.current.position.y = Math.abs(Math.sin(time * 3.2)) * 0.045;
@@ -145,12 +146,13 @@ function Reindeer() {
   );
 }
 
-function Snowman() {
+function Snowman({ reducedMotion }) {
   const bodyRef = useRef();
   const wavingArmRef = useRef();
   const isSmallScreen = useThree((state) => state.size.width <= 700);
 
   useFrame(({ clock }) => {
+    if (reducedMotion) return;
     const time = clock.elapsedTime;
     if (bodyRef.current) bodyRef.current.rotation.y = Math.sin(time * 0.8) * 0.08;
     if (wavingArmRef.current) {
@@ -244,11 +246,11 @@ function Snowman() {
   );
 }
 
-export default function ChristmasCharacters() {
+export default function ChristmasCharacters({ reducedMotion = false }) {
   return (
     <>
-      <Reindeer />
-      <Snowman />
+      <Reindeer reducedMotion={reducedMotion} />
+      <Snowman reducedMotion={reducedMotion} />
     </>
   );
 }

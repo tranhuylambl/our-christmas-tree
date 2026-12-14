@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { Float } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 function makeStarShape() {
@@ -27,16 +29,38 @@ const starGeometry = new THREE.ExtrudeGeometry(makeStarShape(), {
   bevelThickness: 0.025,
 });
 
-export default function StarTopper() {
+export default function StarTopper({ reducedMotion = false }) {
+  const lightRef = useRef();
+  const materialRef = useRef();
+
+  useFrame(({ clock }) => {
+    if (reducedMotion) return;
+    const pulse = (Math.sin(clock.elapsedTime * 1.05) + 1) * 0.5;
+    if (lightRef.current) lightRef.current.intensity = 2 + pulse * 0.46;
+    if (materialRef.current) {
+      materialRef.current.emissiveIntensity = 2.55 + pulse * 0.55;
+    }
+  });
+
   return (
     <group position={[0, 4.22, 0]}>
-      <pointLight color="#ffd987" intensity={2.2} distance={3.5} />
-      <Float speed={1.4} rotationIntensity={0} floatIntensity={0.1}>
+      <pointLight
+        ref={lightRef}
+        color="#ffd987"
+        intensity={2.2}
+        distance={3.5}
+      />
+      <Float
+        speed={reducedMotion ? 0 : 1.4}
+        rotationIntensity={0}
+        floatIntensity={reducedMotion ? 0 : 0.1}
+      >
         <mesh geometry={starGeometry} castShadow>
           <meshStandardMaterial
+            ref={materialRef}
             color="#ffdf91"
             emissive="#ffc85c"
-            emissiveIntensity={2.8}
+            emissiveIntensity={2.55}
             metalness={0.55}
             roughness={0.24}
           />

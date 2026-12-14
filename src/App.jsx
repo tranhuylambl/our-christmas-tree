@@ -9,12 +9,14 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import useEmblaCarousel from 'embla-carousel-react';
 import LoveLetter from './components/LoveLetter.jsx';
 import MusicPlayer from './components/MusicPlayer.jsx';
 import { siteConfig } from './data/config.js';
 import { memories as initialMemories } from './data/memories.js';
 
 const ChristmasScene = lazy(() => import('./components/ChristmasScene.jsx'));
+const photoCarouselOptions = { align: 'center', duration: 30, loop: true };
 
 function canUseWebGL() {
   try {
@@ -57,44 +59,54 @@ function SceneLoader() {
   );
 }
 
-function PhotoModal({ memory, memories, onClose, onStep }) {
+function PhotoModal({ memory, memories, onClose, onMemoryChange }) {
   const dialogRef = useRef(null);
-  const pointerStartRef = useRef(null);
+  const [emblaRef, emblaApi] = useEmblaCarousel(photoCarouselOptions);
+  const currentIndex = memory
+    ? memories.findIndex(({ id }) => id === memory.id)
+    : -1;
+  const previousIndex =
+    (currentIndex - 1 + memories.length) % memories.length;
+  const nextIndex = (currentIndex + 1) % memories.length;
 
   useEffect(() => {
     if (memory) dialogRef.current?.focus();
   }, [memory?.id]);
 
-  if (!memory) return null;
+  useEffect(() => {
+    if (!emblaApi) return undefined;
 
-  const currentIndex = memories.findIndex(({ id }) => id === memory.id);
-  const previousMemory =
-    memories[(currentIndex - 1 + memories.length) % memories.length];
-  const nextMemory = memories[(currentIndex + 1) % memories.length];
+    function syncSelectedMemory() {
+      const selectedMemory = memories[emblaApi.selectedScrollSnap()];
+      if (selectedMemory) onMemoryChange(selectedMemory);
+    }
+
+    emblaApi.on('select', syncSelectedMemory);
+    return () => emblaApi.off('select', syncSelectedMemory);
+  }, [emblaApi, memories, onMemoryChange]);
+
+  useEffect(() => {
+    if (
+      emblaApi &&
+      currentIndex >= 0 &&
+      emblaApi.selectedScrollSnap() !== currentIndex
+    ) {
+      emblaApi.scrollTo(currentIndex, true);
+    }
+  }, [emblaApi, currentIndex]);
+
+  if (!memory) return null;
 
   function handleKeyDown(event) {
     if (event.key === 'Escape') {
       onClose();
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      onStep(-1);
+      emblaApi?.scrollPrev();
     } else if (event.key === 'ArrowRight') {
       event.preventDefault();
-      onStep(1);
+      emblaApi?.scrollNext();
     }
-  }
-
-  function handlePointerDown(event) {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    pointerStartRef.current = event.clientX;
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
-  function handlePointerUp(event) {
-    if (pointerStartRef.current === null) return;
-    const distance = event.clientX - pointerStartRef.current;
-    pointerStartRef.current = null;
-    if (Math.abs(distance) > 45) onStep(distance < 0 ? 1 : -1);
   }
 
   return (
@@ -122,50 +134,77 @@ function PhotoModal({ memory, memories, onClose, onStep }) {
         >
           <X size={18} />
         </button>
-        <div
-          className="memory-stage"
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={() => {
-            pointerStartRef.current = null;
-          }}
-        >
+        <div className="memory-stage">
           {memories.length > 1 && (
             <>
               <button
                 className="memory-neighbor memory-neighbor-previous"
                 type="button"
                 aria-label="View previous photo"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => onStep(-1)}
+                onClick={() => emblaApi?.scrollPrev()}
               >
-                <img src={previousMemory.src} alt="" draggable="false" />
+                <img src={memories[previousIndex].src} alt="" draggable="false" />
               </button>
               <button
                 className="memory-neighbor memory-neighbor-next"
                 type="button"
                 aria-label="View next photo"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => onStep(1)}
+                onClick={() => emblaApi?.scrollNext()}
               >
-                <img src={nextMemory.src} alt="" draggable="false" />
+                <img src={memories[nextIndex].src} alt="" draggable="false" />
               </button>
             </>
           )}
-          <img
-            className="memory-current-photo"
-            src={memory.src}
-            alt="A favorite memory together"
-            draggable="false"
-          />
+          <div
+            className="memory-carousel-viewport"
+            ref={emblaRef}
+            role="region"
+            aria-label="Photo carousel"
+          >
+            <div className="memory-carousel-track">
+              {memories.map((item, index) => {
+                const isNearCurrent =
+                  index === currentIndex ||
+                  index === previousIndex ||
+                  index === nextIndex;
+                return (
+                  <div
+                    className="memory-slide"
+                    key={item.id}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`Photo ${index + 1} of ${memories.length}`}
+                    aria-hidden={index !== currentIndex}
+                  >
+                    {index === currentIndex && (
+                      <img
+                        className="memory-slide-backdrop"
+                        src={item.src}
+                        alt=""
+                        aria-hidden="true"
+                        decoding="async"
+                      />
+                    )}
+                    <img
+                      className="memory-slide-photo"
+                      src={item.src}
+                      alt={index === currentIndex ? 'A favorite memory together' : ''}
+                      loading={isNearCurrent ? 'eager' : 'lazy'}
+                      decoding="async"
+                      draggable="false"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
           {memories.length > 1 && (
             <>
               <button
                 className="photo-nav photo-nav-previous"
                 type="button"
                 aria-label="Previous photo"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => onStep(-1)}
+                onClick={() => emblaApi?.scrollPrev()}
               >
                 <ChevronLeft size={25} />
               </button>
@@ -173,8 +212,7 @@ function PhotoModal({ memory, memories, onClose, onStep }) {
                 className="photo-nav photo-nav-next"
                 type="button"
                 aria-label="Next photo"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => onStep(1)}
+                onClick={() => emblaApi?.scrollNext()}
               >
                 <ChevronRight size={25} />
               </button>
@@ -202,6 +240,44 @@ function SceneFallback() {
   );
 }
 
+function SantaMessage({ open, onClose }) {
+  if (!open) return null;
+
+  return (
+    <div
+      className="modal-backdrop santa-message-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="santa-message-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="santa-message-title"
+      >
+        <button
+          className="icon-button modal-close"
+          type="button"
+          onClick={onClose}
+          aria-label="Close Santa's message"
+        >
+          <X size={18} />
+        </button>
+        <div className="santa-message-sparkle" aria-hidden="true">
+          <Sparkles size={21} />
+        </div>
+        <p className="eyebrow">A MESSAGE FROM SANTA</p>
+        <h2 id="santa-message-title">Santa has a special message for you!</h2>
+        <p className="santa-message-copy">
+          May your Christmas be filled with happiness, warmth and endless love.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [webglAvailable] = useState(canUseWebGL);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -210,23 +286,12 @@ export default function App() {
   const [fullscreen, setFullscreen] = useState(false);
   const [memoriesRevealed, setMemoriesRevealed] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [santaMessageOpen, setSantaMessageOpen] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), 850);
     return () => window.clearTimeout(timer);
   }, []);
-
-  function stepPhoto(direction) {
-    setSelectedMemory((current) => {
-      if (!current || !initialMemories.length) return current;
-      const currentIndex = initialMemories.findIndex(({ id }) => id === current.id);
-      if (currentIndex < 0) return current;
-      const nextIndex =
-        (currentIndex + direction + initialMemories.length) %
-        initialMemories.length;
-      return initialMemories[nextIndex];
-    });
-  }
 
   async function toggleFullscreen() {
     try {
@@ -300,6 +365,7 @@ export default function App() {
                     setMemoriesRevealed(true);
                     setLetterOpen(true);
                   }}
+                  onSantaClick={() => setSantaMessageOpen(true)}
                   isInteracting={isInteracting}
                   setIsInteracting={setIsInteracting}
                 />
@@ -324,13 +390,17 @@ export default function App() {
         memory={selectedMemory}
         memories={initialMemories}
         onClose={() => setSelectedMemory(null)}
-        onStep={stepPhoto}
+        onMemoryChange={setSelectedMemory}
       />
       <LoveLetter
         open={letterOpen}
         onClose={() => setLetterOpen(false)}
         title={siteConfig.letterTitle}
         letter={siteConfig.letter}
+      />
+      <SantaMessage
+        open={santaMessageOpen}
+        onClose={() => setSantaMessageOpen(false)}
       />
     </main>
   );

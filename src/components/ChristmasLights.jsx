@@ -4,8 +4,9 @@ import * as THREE from 'three';
 
 const palette = ['#ffe7a0', '#fff2d1', '#ffbc83', '#f4d0a1'];
 
-export default function ChristmasLights() {
+export default function ChristmasLights({ reducedMotion = false }) {
   const lightsRef = useRef();
+  const glowRef = useRef();
   const count = 128;
   const { lights, wireGeometry } = useMemo(() => {
     const points = [];
@@ -24,6 +25,9 @@ export default function ChristmasLights() {
       return {
         position,
         phase: index * 0.61,
+        frequency: 0.72 + (index % 7) * 0.075,
+        amplitude: 0.075 + (index % 4) * 0.018,
+        baseIntensity: 0.82 + (index % 3) * 0.035,
         color: new THREE.Color(palette[index % palette.length]),
       };
     });
@@ -51,19 +55,35 @@ export default function ChristmasLights() {
 
   useFrame(({ clock }) => {
     const mesh = lightsRef.current;
-    if (!mesh?.instanceColor) return;
+    if (!mesh?.instanceColor || reducedMotion) return;
 
     const time = clock.elapsedTime;
     lights.forEach((light, index) => {
-      const shimmer = 0.58 + (Math.sin(time * 2.2 + light.phase) + 1) * 0.35;
+      const shimmer =
+        light.baseIntensity +
+        Math.sin(time * light.frequency + light.phase) * light.amplitude +
+        Math.sin(time * light.frequency * 0.43 + light.phase * 1.6) *
+          light.amplitude *
+          0.24;
       colorScratch.copy(light.color).multiplyScalar(shimmer);
       mesh.setColorAt(index, colorScratch);
     });
     mesh.instanceColor.needsUpdate = true;
+    if (glowRef.current) {
+      glowRef.current.intensity = 0.28 + (Math.sin(time * 0.52) + 1) * 0.055;
+    }
   });
 
   return (
     <group>
+      <pointLight
+        ref={glowRef}
+        position={[0, 0.24, 1.3]}
+        color="#ffd89a"
+        intensity={0.33}
+        distance={3.8}
+        decay={2}
+      />
       <mesh geometry={wireGeometry}>
         <meshStandardMaterial
           color="#a47c45"

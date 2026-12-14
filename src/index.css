@@ -453,6 +453,53 @@ a:focus-visible {
   animation: letter-open 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+.santa-message-card {
+  position: relative;
+  width: min(100%, 450px);
+  padding: 46px 42px 40px;
+  color: #e9e3d8;
+  border: 1px solid rgba(230, 202, 145, 0.34);
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(230, 202, 145, 0.1), transparent 60%),
+    rgba(8, 16, 27, 0.97);
+  box-shadow: 0 25px 100px rgba(0, 0, 0, 0.48);
+  text-align: center;
+  animation: letter-open 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.santa-message-sparkle {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin: 0 auto 15px;
+  color: var(--champagne);
+  border: 1px solid rgba(230, 202, 145, 0.3);
+  border-radius: 50%;
+}
+
+.santa-message-card .eyebrow {
+  margin: 0 0 10px;
+}
+
+.santa-message-card h2 {
+  margin: 0;
+  color: #f2e7d4;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.santa-message-copy {
+  margin: 16px 0 0;
+  color: #c9c1b4;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
 .letter-card::before {
   position: absolute;
   inset: 12px;
@@ -601,25 +648,79 @@ a:focus-visible {
   cursor: grabbing;
 }
 
-.memory-current-photo {
+.memory-carousel-viewport {
+  width: 72%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.memory-carousel-viewport:active {
+  cursor: grabbing;
+}
+
+.memory-carousel-track {
+  display: flex;
+  height: 100%;
+}
+
+.memory-slide {
+  position: relative;
+  display: grid;
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  place-items: center;
+}
+
+.memory-slide img {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.memory-slide-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  object-fit: cover;
+  filter: blur(16px);
+  opacity: 0.34;
+  transform: scale(1.04);
+  transition: opacity 320ms ease;
+}
+
+.memory-slide-photo {
   position: relative;
   z-index: 1;
-  display: block;
-  width: 72%;
+  width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
   max-width: 100%;
   max-height: 100%;
-  pointer-events: none;
-  user-select: none;
   object-fit: contain;
-  -webkit-user-drag: none;
+  opacity: 0.72;
+  transform: scale(0.975);
+  transition:
+    opacity 260ms ease,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.memory-slide[aria-hidden='false'] .memory-slide-photo {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .memory-neighbor {
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   top: 50%;
   display: block;
   width: clamp(90px, 14vw, 185px);
@@ -659,7 +760,7 @@ a:focus-visible {
 
 .photo-nav {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: 50%;
   display: grid;
   width: 42px;
@@ -689,7 +790,7 @@ a:focus-visible {
 
 .photo-counter {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   bottom: 12px;
   left: 50%;
   padding: 5px 9px;
@@ -830,12 +931,12 @@ a:focus-visible {
     max-height: calc(100dvh - 72px);
   }
 
-  .memory-current-photo {
+  .memory-carousel-viewport {
     width: 82%;
   }
 
   .memory-neighbor {
-    width: clamp(62px, 17vw, 105px);
+    width: clamp(48px, 14vw, 90px);
   }
 
   .photo-nav {
@@ -908,6 +1009,14 @@ a:focus-visible {
 
   .letter-card {
     padding: 40px 28px 30px;
+  }
+
+  .santa-message-card {
+    padding: 42px 28px 32px;
+  }
+
+  .santa-message-card h2 {
+    font-size: 22px;
   }
 
   .letter-copy {
