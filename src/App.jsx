@@ -13,6 +13,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import LoveLetter from './components/LoveLetter.jsx';
 import MusicPlayer from './components/MusicPlayer.jsx';
 import { siteConfig } from './data/config.js';
+import { letterPhotos } from './data/letterPhotos.js';
 import { memories as initialMemories } from './data/memories.js';
 
 const ChristmasScene = lazy(() => import('./components/ChristmasScene.jsx'));
@@ -397,6 +398,7 @@ export default function App() {
         onClose={() => setLetterOpen(false)}
         title={siteConfig.letterTitle}
         letter={siteConfig.letter}
+        photos={letterPhotos}
       />
       <SantaMessage
         open={santaMessageOpen}

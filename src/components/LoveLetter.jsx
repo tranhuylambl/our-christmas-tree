@@ -1,6 +1,12 @@
 import { Heart, X } from 'lucide-react';
 
-export default function LoveLetter({ open, onClose, title, letter }) {
+export default function LoveLetter({
+  open,
+  onClose,
+  title,
+  letter,
+  photos = [],
+}) {
   if (!open) return null;
 
   return (
@@ -35,6 +41,19 @@ export default function LoveLetter({ open, onClose, title, letter }) {
             <p key={index}>{paragraph}</p>
           ))}
         </div>
+        {photos.length > 0 && (
+          <section className="letter-photos" aria-label="Ảnh kỷ niệm riêng">
+            <h3>Một vài khoảnh khắc của chúng mình</h3>
+            <div className="letter-photo-grid" data-count={photos.length}>
+              {photos.map((photo, index) => (
+                <figure className="letter-photo" key={photo.id}>
+                  <img src={photo.src} alt={photo.alt} loading="lazy" />
+                  <figcaption>Khoảnh khắc {String(index + 1).padStart(2, '0')}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
         <div className="letter-signoff">With all my love <Heart size={13} fill="currentColor" /></div>
       </div>
       <div className="floating-hearts" aria-hidden="true">
