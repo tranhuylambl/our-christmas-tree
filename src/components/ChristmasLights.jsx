@@ -7,14 +7,17 @@ const palette = ['#ffe7a0', '#fff2d1', '#ffbc83', '#f4d0a1'];
 export default function ChristmasLights({ reducedMotion = false }) {
   const lightsRef = useRef();
   const glowRef = useRef();
-  const count = 128;
+  const count = 108;
   const { lights, wireGeometry } = useMemo(() => {
     const points = [];
     const lights = Array.from({ length: count }, (_, index) => {
       const progress = index / (count - 1);
-      const angle = progress * Math.PI * 2 * 7.8;
-      const y = 0.12 + progress * 3.48;
-      const radius = Math.pow(1 - progress, 0.82) * 1.56 + 0.055;
+      const angle = progress * Math.PI * 2 * 6.4;
+      const y = 0.14 + progress * 3.42 + Math.sin(angle * 0.5) * 0.022;
+      const radius =
+        Math.pow(1 - progress, 0.82) * 1.56 +
+        0.065 +
+        Math.sin(angle * 1.5) * 0.018;
       const position = [
         Math.cos(angle) * radius,
         y,
@@ -24,10 +27,11 @@ export default function ChristmasLights({ reducedMotion = false }) {
       points.push(new THREE.Vector3(...position));
       return {
         position,
-        phase: index * 0.61,
-        frequency: 0.72 + (index % 7) * 0.075,
-        amplitude: 0.075 + (index % 4) * 0.018,
-        baseIntensity: 0.82 + (index % 3) * 0.035,
+        phase: index * 2.399963,
+        frequency: 0.32 + (index % 7) * 0.052,
+        amplitude: 0.055 + (index % 4) * 0.012,
+        baseIntensity: 0.79 + (index % 3) * 0.035,
+        scale: 0.86 + (index % 5) * 0.035,
         color: new THREE.Color(palette[index % palette.length]),
       };
     });
@@ -45,6 +49,7 @@ export default function ChristmasLights({ reducedMotion = false }) {
     const object = new THREE.Object3D();
     lights.forEach((light, index) => {
       object.position.set(...light.position);
+      object.scale.setScalar(light.scale);
       object.updateMatrix();
       mesh.setMatrixAt(index, object.matrix);
       mesh.setColorAt(index, light.color);
@@ -65,7 +70,7 @@ export default function ChristmasLights({ reducedMotion = false }) {
         Math.sin(time * light.frequency * 0.43 + light.phase * 1.6) *
           light.amplitude *
           0.24;
-      colorScratch.copy(light.color).multiplyScalar(shimmer);
+      colorScratch.copy(light.color).multiplyScalar(Math.max(0.65, shimmer));
       mesh.setColorAt(index, colorScratch);
     });
     mesh.instanceColor.needsUpdate = true;
@@ -80,7 +85,7 @@ export default function ChristmasLights({ reducedMotion = false }) {
         ref={glowRef}
         position={[0, 0.24, 1.3]}
         color="#ffd89a"
-        intensity={0.33}
+        intensity={0.25}
         distance={3.8}
         decay={2}
       />
@@ -103,7 +108,7 @@ export default function ChristmasLights({ reducedMotion = false }) {
         <meshStandardMaterial
           color="#ffffff"
           emissive="#ffca70"
-          emissiveIntensity={1.7}
+          emissiveIntensity={1.25}
           toneMapped={false}
         />
       </instancedMesh>

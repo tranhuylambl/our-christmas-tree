@@ -32,13 +32,19 @@ const starGeometry = new THREE.ExtrudeGeometry(makeStarShape(), {
 export default function StarTopper({ reducedMotion = false }) {
   const lightRef = useRef();
   const materialRef = useRef();
+  const starRef = useRef();
 
   useFrame(({ clock }) => {
     if (reducedMotion) return;
-    const pulse = (Math.sin(clock.elapsedTime * 1.05) + 1) * 0.5;
+    const time = clock.elapsedTime;
+    const pulse = (Math.sin(time * 0.72) + 1) * 0.5;
     if (lightRef.current) lightRef.current.intensity = 2 + pulse * 0.46;
     if (materialRef.current) {
-      materialRef.current.emissiveIntensity = 2.55 + pulse * 0.55;
+      materialRef.current.emissiveIntensity = 2.35 + pulse * 0.42;
+    }
+    if (starRef.current) {
+      starRef.current.rotation.y = Math.sin(time * 0.2) * 0.11;
+      starRef.current.rotation.z = Math.sin(time * 0.15) * 0.035;
     }
   });
 
@@ -55,7 +61,7 @@ export default function StarTopper({ reducedMotion = false }) {
         rotationIntensity={0}
         floatIntensity={reducedMotion ? 0 : 0.1}
       >
-        <mesh geometry={starGeometry} castShadow>
+        <mesh ref={starRef} geometry={starGeometry} castShadow>
           <meshStandardMaterial
             ref={materialRef}
             color="#ffdf91"

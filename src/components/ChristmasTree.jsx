@@ -277,7 +277,7 @@ export default function ChristmasTree({
 
   useFrame((_, delta) => {
     if (!treeRef.current) return;
-    if (!isInteracting && !reducedMotion) treeRef.current.rotation.y += delta * 0.12;
+    if (!isInteracting && !reducedMotion) treeRef.current.rotation.y += delta * 0.045;
   });
 
   return (

@@ -5,6 +5,7 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import AuroraBorealis from './AuroraBorealis.jsx';
 import ChristmasTree from './ChristmasTree.jsx';
 import ChristmasCharacters from './ChristmasCharacters.jsx';
+import DrapedStringLights from './DrapedStringLights.jsx';
 import MagicalLightParticles from './MagicalLightParticles.jsx';
 import SantaSleighFlyby from './SantaSleighFlyby.jsx';
 import SnowParticles from './SnowParticles.jsx';
@@ -124,6 +125,10 @@ export default function ChristmasScene({
         <MagicalLightParticles
           key={magicalParticleCount}
           count={magicalParticleCount}
+          reducedMotion={reducedMotion}
+        />
+        <DrapedStringLights
+          smallScreen={deviceProfile.smallScreen}
           reducedMotion={reducedMotion}
         />
         <SantaSleighFlyby
