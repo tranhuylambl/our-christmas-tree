@@ -1,6 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 html,
-body,
-#root {
+body {
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -209,7 +212,6 @@ a:focus-visible {
   position: relative;
   z-index: 2;
   text-align: center;
-  animation: rise-in 850ms 100ms both;
   background: transparent;
 }
 
@@ -437,6 +439,17 @@ a:focus-visible {
   animation: fade-in 220ms ease both;
 }
 
+.letter-backdrop,
+.letter-card {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.letter-backdrop::-webkit-scrollbar,
+.letter-card::-webkit-scrollbar {
+  display: none;
+}
+
 .letter-card {
   position: relative;
   width: min(100%, 510px);
@@ -547,46 +560,17 @@ a:focus-visible {
   margin: 0 0 15px;
 }
 
-.letter-photos {
-  margin: 28px 0 0;
-  padding-top: 17px;
-  border-top: 1px solid rgba(49, 83, 66, 0.18);
-}
-
-.letter-photos h3 {
-  margin: 0 0 16px;
-  color: #315342;
-  font-family: var(--serif);
-  font-size: 16px;
-  font-weight: 400;
-  text-align: center;
-}
-
-.letter-photos h3::before,
-.letter-photos h3::after {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin: 0 9px 3px;
-  background: #a34a4e;
-  content: '';
-  transform: rotate(45deg);
-}
-
-.letter-photo-grid {
+.letter-composition {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 14px;
-}
-
-.letter-photo-grid[data-count='1'] {
-  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 980px);
+  place-items: center;
 }
 
 .letter-photo {
   position: relative;
   min-width: 0;
+  width: clamp(112px, 14vw, 154px);
   margin: 0;
   padding: 7px 7px 8px;
   border: 1px solid rgba(155, 128, 83, 0.48);
@@ -595,25 +579,59 @@ a:focus-visible {
   box-shadow:
     inset 0 0 0 3px rgba(49, 83, 66, 0.08),
     0 5px 14px rgba(64, 55, 45, 0.12);
-  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.letter-photo:nth-child(4n + 1),
-.letter-photo:nth-child(4n + 4) {
-  transform: rotate(-0.7deg);
+.letter-card {
+  z-index: 2;
 }
 
-.letter-photo:nth-child(4n + 2),
-.letter-photo:nth-child(4n + 3) {
-  transform: rotate(0.7deg);
-}
-
-.letter-photo:hover {
+.letter-photo-orbit {
+  position: absolute;
   z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.letter-photo-orbit .letter-photo {
+  position: absolute;
+}
+
+.letter-photo-orbit .letter-photo:nth-child(1) {
+  top: 5%;
+  left: calc(50% - 390px);
+  transform: rotate(-8deg);
+}
+
+.letter-photo-orbit .letter-photo:nth-child(2) {
+  top: 21%;
+  right: calc(50% - 380px);
+  transform: rotate(7deg);
+}
+
+.letter-photo-orbit .letter-photo:nth-child(3) {
+  bottom: 13%;
+  left: calc(50% - 385px);
+  transform: rotate(5deg);
+}
+
+.letter-photo-orbit .letter-photo:nth-child(4) {
+  right: calc(50% - 390px);
+  bottom: 3%;
+  transform: rotate(-6deg);
+}
+
+.letter-photo::after {
+  position: absolute;
+  top: -4px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f8e6b4 0 8%, #a34a4e 22% 100%);
   box-shadow:
-    inset 0 0 0 3px rgba(49, 83, 66, 0.12),
-    0 9px 20px rgba(64, 55, 45, 0.18);
-  transform: translateY(-2px) rotate(0);
+    0 0 0 2px #fbf7ef,
+    0 0 0 3px rgba(49, 83, 66, 0.3);
+  content: '';
 }
 
 .letter-photo img {
@@ -622,15 +640,6 @@ a:focus-visible {
   aspect-ratio: 4 / 3;
   border: 1px solid rgba(49, 83, 66, 0.18);
   object-fit: cover;
-}
-
-.letter-photo figcaption {
-  padding-top: 7px;
-  color: #806d52;
-  font-family: var(--serif);
-  font-size: 11px;
-  font-style: italic;
-  text-align: center;
 }
 
 .letter-signoff {
@@ -1085,6 +1094,73 @@ a:focus-visible {
 
   .footer-signature {
     font-size: 10px;
+  }
+}
+
+@media (max-width: 860px) {
+  .letter-backdrop {
+    display: block;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .letter-composition {
+    display: block;
+    width: min(100%, 510px);
+    margin: 0 auto;
+    padding: 8px 0 24px;
+  }
+
+  .letter-card {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .letter-photo-orbit {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: -7px 8px 0;
+    padding-top: 12px;
+  }
+
+  .letter-photo-orbit .letter-photo {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+  }
+
+  .letter-photo-orbit .letter-photo:nth-child(n) {
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+  }
+
+  .letter-photo-orbit .letter-photo:nth-child(1) {
+    margin-top: 4px;
+    transform: rotate(-4deg);
+  }
+
+  .letter-photo-orbit .letter-photo:nth-child(2) {
+    margin-top: 17px;
+    transform: rotate(3deg);
+  }
+
+  .letter-photo-orbit .letter-photo:nth-child(3) {
+    margin-top: -5px;
+    transform: rotate(2deg);
+  }
+
+  .letter-photo-orbit .letter-photo:nth-child(4) {
+    margin-top: 9px;
+    transform: rotate(-3deg);
   }
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Music2, VolumeX } from 'lucide-react';
 
 const musicFile = "Dangrangto - 'để dành cho em' (Visualizer).mp3";
-const musicSource = `${import.meta.env.BASE_URL}music/${encodeURIComponent(musicFile)}`;
+const musicSource = `/music/${encodeURIComponent(musicFile)}`;
 
 export default function MusicPlayer() {
   const [playing, setPlaying] = useState(false);

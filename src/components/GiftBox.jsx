@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 
@@ -32,16 +31,6 @@ export default function GiftBox({ onOpen }) {
         document.body.style.cursor = 'auto';
       }}
     >
-      {!opened && (
-        <Html
-          position={[0, 0.9, 0]}
-          center
-          distanceFactor={6}
-          style={{ pointerEvents: 'none' }}
-        >
-          <span className="gift-prompt">Open this box for a surprise</span>
-        </Html>
-      )}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[0.7, 0.54, 0.64]} />
         <meshStandardMaterial color="#9b3544" roughness={0.36} />

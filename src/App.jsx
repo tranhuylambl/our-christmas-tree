@@ -9,6 +9,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { gsap } from 'gsap';
 import useEmblaCarousel from 'embla-carousel-react';
 import LoveLetter from './components/LoveLetter.jsx';
 import MusicPlayer from './components/MusicPlayer.jsx';
@@ -281,6 +282,7 @@ function SantaMessage({ open, onClose }) {
 
 export default function App() {
   const [webglAvailable] = useState(canUseWebGL);
+  const heroCopyRef = useRef(null);
   const [isInteracting, setIsInteracting] = useState(false);
   const [selectedMemory, setSelectedMemory] = useState(null);
   const [letterOpen, setLetterOpen] = useState(false);
@@ -292,6 +294,34 @@ export default function App() {
   useEffect(() => {
     const timer = window.setTimeout(() => setLoading(false), 850);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const context = gsap.context(() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      gsap
+        .timeline({ defaults: { ease: 'power2.out' } })
+        .fromTo(
+          '.hero-eyebrow',
+          { autoAlpha: 0, y: 8 },
+          { autoAlpha: 1, y: 0, duration: 0.5 },
+        )
+        .fromTo(
+          'h1',
+          { autoAlpha: 0, y: 18 },
+          { autoAlpha: 1, y: 0, duration: 0.75 },
+          '-=0.25',
+        )
+        .fromTo(
+          ['.hero-subtitle', '.hero-note'],
+          { autoAlpha: 0, y: 8 },
+          { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.12 },
+          '-=0.3',
+        );
+    }, heroCopyRef);
+
+    return () => context.revert();
   }, []);
 
   async function toggleFullscreen() {
@@ -306,6 +336,11 @@ export default function App() {
     } catch (error) {
       console.error('Unable to change fullscreen mode:', error);
     }
+  }
+
+  function closeLetter() {
+    setLetterOpen(false);
+    window.setTimeout(() => setMemoriesRevealed(true), 100);
   }
 
   useEffect(() => {
@@ -347,7 +382,7 @@ export default function App() {
       </header>
 
       <section className="hero">
-        <div className="hero-copy">
+        <div className="hero-copy" ref={heroCopyRef}>
           <p className="eyebrow hero-eyebrow"><span /> CHRISTMAS LOVE · 2026 <span /></p>
           <h1>{siteConfig.title}</h1>
           <p className="hero-subtitle">{siteConfig.subtitle}</p>
@@ -362,10 +397,7 @@ export default function App() {
                 <ChristmasScene
                   memories={memoriesRevealed ? initialMemories : []}
                   onPhotoSelect={setSelectedMemory}
-                  onGiftOpen={() => {
-                    setMemoriesRevealed(true);
-                    setLetterOpen(true);
-                  }}
+                  onGiftOpen={() => setLetterOpen(true)}
                   onSantaClick={() => setSantaMessageOpen(true)}
                   isInteracting={isInteracting}
                   setIsInteracting={setIsInteracting}
@@ -395,7 +427,7 @@ export default function App() {
       />
       <LoveLetter
         open={letterOpen}
-        onClose={() => setLetterOpen(false)}
+        onClose={closeLetter}
         title={siteConfig.letterTitle}
         letter={siteConfig.letter}
         photos={letterPhotos}

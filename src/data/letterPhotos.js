@@ -1,15 +1,12 @@
-const photoFiles = import.meta.glob(
-  '../assets/letter-photos/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,WEBP,avif,AVIF}',
-  { eager: true, import: 'default', query: '?url' },
-);
+const photos = [
+  '2026_12_19_23_14_35_IMG_9493.JPG',
+  '2026_12_19_23_14_36_IMG_9494.JPG',
+  '2026_12_19_23_22_42_IMG_9504.JPG',
+  '2026_12_19_23_23_01_IMG_9510.JPG',
+];
 
-export const letterPhotos = Object.entries(photoFiles)
-  .sort(([first], [second]) =>
-    first.localeCompare(second, undefined, { numeric: true }),
-  )
-  .slice(0, 4)
-  .map(([, src], index) => ({
-    id: `letter-photo-${index + 1}`,
-    src,
-    alt: `Kỷ niệm riêng ${index + 1}`,
-  }));
+export const letterPhotos = photos.map((filename, index) => ({
+  id: `letter-photo-${index + 1}`,
+  src: `/letter-photos/${encodeURIComponent(filename)}`,
+  alt: `Kỷ niệm riêng ${index + 1}`,
+}));
